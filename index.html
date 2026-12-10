@@ -90,7 +90,7 @@ footer{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) 40px;color:var(--mu
 footer b{color:var(--ink)}
 </style>
 <div id="list"><p class="empty">جارٍ تحميل المباريات…</p></div>
-<section class="card" aria-labelledby="dz"><h2 id="dz">تصميم اليوم</h2><p>صورة «مباريات اليوم» بتوقيعك، جاهزة للنشر في حساباتك (1080×1920).</p>
+<section class="card" id="tasmeem-box" hidden aria-labelledby="dz"><h2 id="dz">تصميم اليوم</h2><p>صورة «مباريات اليوم» بتوقيعك، جاهزة للنشر في حساباتك (1080×1920).</p>
 <div class="btns"><button class="btn" id="mk">تجهيز التصميم</button><button class="btn alt" id="dl" hidden>تحميل الصورة</button></div>
 <div id="msg"></div><img id="prev" alt="تصميم مباريات اليوم"></section>
 </main>
@@ -136,6 +136,7 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 const hb=$('hideDone');hb.setAttribute('aria-pressed',hide);
 hb.addEventListener('click',()=>{hide=!hide;hb.setAttribute('aria-pressed',hide);try{localStorage.setItem('hideDone',hide?'1':'0')}catch(e){}render()});
 head();chips();render();setInterval(render,60000);
+const showD=()=>{$('tasmeem-box').hidden=location.hash!=='#tasmeem'};showD();addEventListener('hashchange',showD);
 const SIGIMG=document.querySelector('.sig');
 function rr(x,y,w,h,r,c){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 let blob=null;
