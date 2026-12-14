@@ -50,6 +50,7 @@ button{cursor:pointer}
     <button class="btn ghost" id="pdf">تصدير PDF</button>
     <button class="btn ghost" id="set">بياناتي</button>
     <button class="btn ghost" id="bk">نسخة احتياطية</button>
+    <button class="btn" id="inst" hidden style="background:#f2b544;color:#10333c">📲 ثبّت التطبيق</button>
   </div>
 </div></header>
 
@@ -129,6 +130,9 @@ textarea{min-height:110px;resize:vertical}
   <div class="db"><div id="pMsg">جارٍ تجهيز الصفحات…</div><div class="prog"><i id="pBar"></i></div></div>
   <div class="df"><button class="btn" id="pSave" hidden>تنزيل PDF</button><button class="btn line" id="pClose">إغلاق</button></div>
 </dialog>
+<dialog id="idlg"><div class="dh">تثبيت التطبيق على الجوال</div><div class="db" style="padding:16px 18px;line-height:1.9">
+<div id="iTxt"></div></div><div class="df" style="padding:0 18px 16px"><button class="btn" type="button" id="iok">تمام</button></div></dialog>
+
 
 <script>
 if(typeof HTMLDialogElement!=='function'||!HTMLDialogElement.prototype.showModal){document.querySelectorAll('dialog').forEach(d=>{d.classList.add('pf');d.showModal=function(){this.setAttribute('open','')};d.show=d.showModal;d.close=function(){this.removeAttribute('open')};});}
@@ -305,6 +309,26 @@ $('bIn').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f
   catch(err){ $('bMsg').textContent='الملف غير صالح.'; } };
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
+</script>
+<script>
+(function(){
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const b=document.getElementById('inst'), d=document.getElementById('idlg'); let ev=null;
+  if(standalone) return;
+  b.hidden=false;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault(); ev=e;});
+  addEventListener('appinstalled',()=>{b.hidden=true;});
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent), sam=/SamsungBrowser/i.test(navigator.userAgent);
+  b.onclick=async()=>{
+    if(ev){ ev.prompt(); const r=await ev.userChoice; if(r.outcome==='accepted') b.hidden=true; ev=null; return; }
+    document.getElementById('iTxt').innerHTML = ios
+      ? 'افتح الرابط في <b>Safari</b>، ثم اضغط زر المشاركة <b>⬆️</b> أسفل الشاشة، واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.'
+      : sam ? 'اضغط القائمة <b>☰</b> أسفل الشاشة، ثم <b>«إضافة صفحة إلى»</b> ← <b>«الشاشة الرئيسية»</b>.'
+      : 'افتح الرابط في <b>Google Chrome</b> (وليس من داخل واتساب)، ثم اضغط النقاط الثلاث <b>⋮</b> أعلى الشاشة، واختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«تثبيت»</b>.';
+    d.showModal();
+  };
+  document.getElementById('iok').onclick=()=>d.close();
+})();
 </script>
 </body>
 </html>
