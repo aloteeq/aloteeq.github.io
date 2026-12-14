@@ -1,0 +1,17 @@
+{
+  "name": "شواهد الأداء - محمد العتيق",
+  "short_name": "شواهدي",
+  "description": "ملف شواهد الأداء الوظيفي: أضف أعمالك وصدّرها PDF",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/shawahid/",
+  "scope": "/shawahid/",
+  "display": "standalone",
+  "background_color": "#0d5063",
+  "theme_color": "#0d5063",
+  "icons": [
+    {"src": "/shawahid/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/shawahid/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/shawahid/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

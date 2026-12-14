@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شواهد الأداء</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d5063">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="شواهدي">
+<meta name="description" content="ملف شواهد أداء وظيفي: يضيف صاحبه أعماله مصنفة في قوائم مثل المبادرات والدورات والبوستات والإنفوجرافيك والموشن جرافيك والفيديو، مع صورة العمل ولقطة شاشة تثبته، ثم يصدّر الكل ملف PDF مرتبًا بصفحة غلاف. تصميم بألوان أزرق بترولي وأخضر مثل حافظة أعمال أو بورتفوليو.">
+<style>
+@font-face{font-family:Hacen;src:url(f/HacenTunisia.ttf)}
+@font-face{font-family:CairoP;src:url(f/CairoPlay.ttf)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f6f6,#0a1a1f);--card:light-dark(#fff,#11262d);--ink:light-dark(#0d2a33,#e6f1f2);--mute:light-dark(#5d7680,#93aeb5);--line:light-dark(#d7e3e5,#1f3b44);--navy:#0d5063;--teal:#389ba0;--green:#43b284}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 CairoP,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:linear-gradient(135deg,#0b4556,#0d5063 55%,#1c7a83);color:#fff;padding:22px 18px 26px}
+.top .in{max-width:1100px;margin:auto}
+.logos{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logos img{height:58px;width:auto}
+.top h1{font:400 clamp(32px,6vw,48px)/1.1 Hacen;margin:18px 0 4px}
+.who{opacity:.92;font-size:17px}
+.year{display:inline-block;margin-top:8px;background:rgba(255,255,255,.14);border-radius:99px;padding:3px 14px;font-size:15px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{border:0;border-radius:12px;min-height:46px;padding:0 18px;font-weight:700;background:var(--green);color:#fff}
+.btn.ghost{background:rgba(255,255,255,.15)}
+.btn.line{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.red{background:#c9473f}
+</style>
+<header class="top"><div class="in">
+  <div class="logos"><img src="f/moe_w.png" alt="وزارة التعليم"><img src="f/hittin_w.png" alt="ابتدائية حطين بالمذنب"></div>
+  <h1>شواهد الأداء الوظيفي</h1>
+  <div class="who" id="who">محمد العتيق — موظف إداري، مدرسة حطين الابتدائية بالمذنب</div>
+  <div class="year" id="yr">العام الدراسي 1448هـ (2026–2027م)</div>
+  <div class="acts">
+    <button class="btn" id="add">+ إضافة شاهد</button>
+    <button class="btn ghost" id="pdf">تصدير PDF</button>
+    <button class="btn ghost" id="set">بياناتي</button>
+    <button class="btn ghost" id="bk">نسخة احتياطية</button>
+  </div>
+</div></header>
+
+<style>
+main{max-width:1100px;margin:auto;padding:16px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:thin}
+.tab{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;min-height:44px;padding:0 16px;display:flex;align-items:center;gap:8px}
+.tab b{background:var(--line);border-radius:99px;padding:0 8px;font-size:13px}
+.tab[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.tab[aria-pressed=true] b{background:rgba(255,255,255,.2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-align:right;padding:0}
+.card .ph{aspect-ratio:4/3;background:#dfe9ea center/cover no-repeat;position:relative}
+.card .ph span{position:absolute;bottom:8px;right:8px;background:var(--navy);color:#fff;font-size:13px;border-radius:8px;padding:1px 9px}
+.card .tx{padding:10px 12px 12px}
+.card h3{margin:0;font-size:17px;line-height:1.4}
+.card small{color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:50px 10px;border:2px dashed var(--line);border-radius:18px}
+.note{color:var(--mute);font-size:14px;margin:10px 0}
+</style>
+<main>
+  <div class="tabs" id="tabs" role="toolbar" aria-label="الأقسام"></div>
+  <div id="status" class="note">جارٍ تحميل الشواهد…</div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,20,25,.55)}
+.dh{background:var(--navy);color:#fff;padding:14px 18px;font:22px Hacen}
+.db{padding:16px 18px;display:grid;gap:12px;max-height:70vh;overflow:auto}
+label{display:grid;gap:4px;font-weight:700;font-size:15px}
+input,select,textarea{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:16px;font-weight:400}
+textarea{min-height:110px;resize:vertical}
+.imgs{display:flex;flex-wrap:wrap;gap:8px}
+.imgs div{position:relative;width:96px;height:96px;border-radius:10px;background:#ddd center/cover}
+.imgs button{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff}
+.df{display:flex;gap:10px;padding:12px 18px 16px;flex-wrap:wrap}
+.df .sp{flex:1}
+.prog{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--green)}
+</style>
+<dialog id="dlg"><form id="frm">
+  <div class="dh" id="dlgT">إضافة شاهد</div>
+  <div class="db">
+    <label>القسم<select id="fCat"></select></label>
+    <label>عنوان الشاهد<input id="fTitle" required placeholder="مثال: مبادرة فكري أمان"></label>
+    <label>التاريخ<input id="fDate" placeholder="مثال: 15 جمادى الأولى 1448هـ"></label>
+    <label>الوصف<textarea id="fDesc" placeholder="ماذا عملت؟ ولمن؟ وما النتيجة؟"></textarea></label>
+    <label>رابط (اختياري)<input id="fLink" inputmode="url" placeholder="https://..."></label>
+    <div><b>الصور (صورة العمل ولقطة شاشة تثبته)</b>
+      <div class="imgs" id="fImgs"></div>
+      <label class="btn line" style="display:flex;align-items:center;justify-content:center;margin-top:8px">+ إضافة صور<input type="file" id="fFile" accept="image/*" multiple hidden></label>
+      <div class="note" id="upNote"></div>
+    </div>
+  </div>
+  <div class="df"><button class="btn" id="save" type="submit">حفظ</button><button class="btn line" type="button" id="cancel">إلغاء</button><span class="sp"></span><button class="btn red" type="button" id="del" hidden>حذف</button></div>
+</form></dialog>
+
+<dialog id="sdlg"><form id="sfrm">
+  <div class="dh">بياناتي في الملف</div>
+  <div class="db">
+    <label>الاسم<input id="sName"></label>
+    <label>الوظيفة<input id="sJob"></label>
+    <label>المدرسة<input id="sSchool"></label>
+    <label>العام الدراسي<input id="sYear"></label>
+  </div>
+  <div class="df"><button class="btn" type="submit">حفظ</button><button class="btn line" type="button" id="scancel">إلغاء</button></div>
+</form></dialog>
+
+<dialog id="bdlg"><div class="dh">النسخة الاحتياطية</div>
+  <div class="db"><div>شواهدك محفوظة في هذا الجهاز فقط. خذ نسخة احتياطية كل فترة واحفظها في ملفاتك أو أرسلها لنفسك، وتقدر ترجعها في أي جهاز.</div><div class="note" id="bMsg"></div></div>
+  <div class="df"><button class="btn" id="bOut">تنزيل نسخة احتياطية</button><label class="btn line" style="display:flex;align-items:center">استرجاع من ملف<input type="file" id="bIn" accept=".json,application/json" hidden></label><button class="btn line" id="bClose">إغلاق</button></div>
+</dialog>
+<dialog id="pdlg"><div class="dh">تصدير ملف الشواهد</div>
+  <div class="db"><div id="pMsg">جارٍ تجهيز الصفحات…</div><div class="prog"><i id="pBar"></i></div></div>
+  <div class="df"><button class="btn" id="pSave" hidden>تنزيل PDF</button><button class="btn line" id="pClose">إغلاق</button></div>
+</dialog>
+
+<script src="f/jspdf.umd.min.js"></script>
+<script>
+{
+const CATS=[['init','المبادرات'],['course','الدورات والبرامج'],['post','البوستات'],['info','الإنفوجرافيك'],['motion','الموشن جرافيك'],['video','الفيديو'],['design','التصاميم'],['other','أعمال أخرى']];
+const CN=Object.fromEntries(CATS);
+const DEF={name:'محمد بن عبدالله العتيّق',job:'موظف إداري',school:'مدرسة حطين الابتدائية بالمذنب',year:'العام الدراسي 1448هـ (2026–2027م)'};
+let S={...DEF}, items=[], cur='all', db=null, assets=null, dl=null, edit=null, imgs=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const urls={}; const url=id=>urls[id]||'';
+
+function head(){ $('who').textContent=S.name+' — '+S.job+'، '+S.school; $('yr').textContent=S.year; }
+function tabs(){
+  const n=k=>items.filter(i=>k==='all'||i.cat===k).length;
+  $('tabs').innerHTML=[['all','الكل'],...CATS].map(([k,t])=>`<button class="tab" data-k="${k}" aria-pressed="${cur===k}">${t} <b>${n(k)}</b></button>`).join('');
+}
+function grid(){
+  const order=Object.fromEntries(CATS.map(([k],i)=>[k,i]));
+  const list=items.filter(i=>cur==='all'||i.cat===cur).sort((a,b)=>(order[a.cat]-order[b.cat])||(a.created||0)-(b.created||0));
+  $('grid').innerHTML=list.length?list.map(i=>`<button class="card" data-id="${esc(i.id)}"><div class="ph" style="${i.imgs&&i.imgs[0]?`background-image:url('${url(i.imgs[0])}')`:''}"><span>${esc(CN[i.cat]||'')}</span></div><div class="tx"><h3>${esc(i.title)}</h3><small>${esc(i.date||'')}${i.imgs&&i.imgs.length>1?' · '+i.imgs.length+' صور':''}</small></div></button>`).join('')
+   :`<div class="empty" style="grid-column:1/-1">ما فيه شواهد هنا بعد.<br>اضغط «+ إضافة شاهد» وابدأ بأول عمل.</div>`;
+}
+function render(){ head(); tabs(); grid(); }
+render();
+
+$('tabs').onclick=e=>{const b=e.target.closest('.tab'); if(b){cur=b.dataset.k; tabs(); grid();}};
+$('fCat').innerHTML=CATS.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+
+function thumbs(){ $('fImgs').innerHTML=imgs.map((id,i)=>`<div style="background-image:url('${url(id)}')"><button type="button" data-i="${i}" aria-label="إزالة الصورة">×</button></div>`).join(''); }
+$('fImgs').onclick=e=>{const b=e.target.closest('button'); if(b){imgs.splice(+b.dataset.i,1); thumbs();}};
+
+function openItem(it){
+  edit=it||null; imgs=it?[...(it.imgs||[])]:[];
+  $('dlgT').textContent=it?'تعديل الشاهد':'إضافة شاهد';
+  $('fCat').value=it?it.cat:(cur!=='all'?cur:'init');
+  $('fTitle').value=it?it.title:''; $('fDate').value=it?it.date||'':''; $('fDesc').value=it?it.desc||'':''; $('fLink').value=it?it.link||'':'';
+  $('del').hidden=!it; $('upNote').textContent='';
+  thumbs(); $('dlg').showModal();
+}
+$('add').onclick=()=>openItem(null);
+$('grid').onclick=e=>{const c=e.target.closest('.card'); if(c) openItem(items.find(i=>i.id===c.dataset.id));};
+$('cancel').onclick=()=>$('dlg').close();
+
+function shrink(file){ return new Promise((ok,no)=>{ const im=new Image(); const u=URL.createObjectURL(file);
+  im.onload=()=>{ const m=2000, k=Math.min(1,m/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+    const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); c.toBlob(b=>b?ok(b):no(new Error('blob')),'image/jpeg',0.88); };
+  im.onerror=()=>{URL.revokeObjectURL(u); no(new Error('img'));}; im.src=u; }); }
+$('fFile').onchange=async e=>{
+  if(!assets){ $('upNote').textContent='الحفظ في الجهاز غير متاح.'; return; }
+  const fs=[...e.target.files]; e.target.value='';
+  for(let k=0;k<fs.length;k++){ $('upNote').textContent=`جارٍ رفع الصورة ${k+1} من ${fs.length}…`;
+    try{ const b=await shrink(fs[k]); const r=await assets.upload(new File([b],'shahid.jpg',{type:'image/jpeg'})); imgs.push(r.id); thumbs(); }
+    catch(err){ $('upNote').textContent='تعذّر رفع صورة: '+(err&&err.message||err); return; } }
+  $('upNote').textContent='تم رفع الصور.';
+};
+$('frm').onsubmit=async e=>{ e.preventDefault(); if(!db){ $('upNote').textContent='الحفظ غير متاح الآن، حاول بعد قليل.'; return; }
+  const id=edit?edit.id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const doc={id,cat:$('fCat').value,title:$('fTitle').value.trim(),date:$('fDate').value.trim(),desc:$('fDesc').value.trim(),link:$('fLink').value.trim(),imgs,created:edit?edit.created:Date.now()};
+  $('save').disabled=true;
+  try{ await db.doc('items/'+id).set(doc); $('dlg').close(); }catch(err){ $('upNote').textContent='تعذّر الحفظ: '+(err&&err.message||err); }
+  $('save').disabled=false; };
+let delArm=false;
+$('del').onclick=async()=>{ if(!delArm){ delArm=true; $('del').textContent='اضغط مرة ثانية للتأكيد'; setTimeout(()=>{delArm=false;$('del').textContent='حذف';},3000); return; }
+  delArm=false; $('del').textContent='حذف'; try{ await db.doc('items/'+edit.id).delete(); $('dlg').close(); }catch(err){ $('upNote').textContent='تعذّر الحذف'; } };
+
+$('set').onclick=()=>{ $('sName').value=S.name; $('sJob').value=S.job; $('sSchool').value=S.school; $('sYear').value=S.year; $('sdlg').showModal(); };
+$('scancel').onclick=()=>$('sdlg').close();
+$('sfrm').onsubmit=async e=>{ e.preventDefault(); S={name:$('sName').value.trim()||DEF.name,job:$('sJob').value.trim(),school:$('sSchool').value.trim(),year:$('sYear').value.trim()}; head();
+  try{ if(db) await db.doc('settings/main').set(S); }catch(err){} $('sdlg').close(); };
+
+/* ---------- PDF ---------- */
+const PW=1240, PH=1754, M=90;
+const NAVY='#0d5063', TEAL='#389ba0', GREEN='#43b284', INK='#16323b', MUTE='#5d7680';
+const load=src=>new Promise(ok=>{const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>ok(null); im.src=src;});
+function wrap(x,t,w){ const out=[]; for(const para of String(t||'').split('\n')){ let line=''; for(const wd of para.split(/\s+/).filter(Boolean)){ const tt=line?line+' '+wd:wd; if(x.measureText(tt).width>w&&line){out.push(line); line=wd;} else line=tt; } out.push(line); } return out; }
+function txt(x,t,X,Y,font,color,align){ x.font=font; x.fillStyle=color; x.textAlign=align||'right'; x.direction='rtl'; x.fillText(t,X,Y); }
+function fit(x,im,X,Y,W,H){ const k=Math.min(W/im.width,H/im.height); const w=im.width*k,h=im.height*k; const ox=X+(W-w)/2, oy=Y+(H-h)/2;
+  x.save(); x.shadowColor='rgba(0,0,0,.18)'; x.shadowBlur=18; x.shadowOffsetY=6; x.fillStyle='#fff'; x.fillRect(ox,oy,w,h); x.restore(); x.drawImage(im,ox,oy,w,h); x.strokeStyle='#d7e3e5'; x.lineWidth=2; x.strokeRect(ox,oy,w,h); }
+function canvas(){ const c=document.createElement('canvas'); c.width=PW; c.height=PH; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,PW,PH); return [c,x]; }
+function short(){ const w=S.name.split(/\s+/).filter(Boolean); return w.length>2?w[0]+' '+w[w.length-1]:S.name; }
+function footer(x,n){ x.fillStyle=NAVY; x.fillRect(0,PH-70,PW,70); x.fillStyle=GREEN; x.fillRect(0,PH-76,PW,6);
+  txt(x,short()+' — شواهد الأداء الوظيفي',PW-M,PH-26,'26px CairoP','#fff'); txt(x,String(n),M,PH-26,'26px CairoP','#fff','left'); }
+
+async function cover(L,counts){ const [c,x]=canvas();
+  x.fillStyle=NAVY; x.fillRect(0,0,PW,560); const g=x.createLinearGradient(0,0,PW,560); g.addColorStop(0,'rgba(56,155,160,.0)'); g.addColorStop(1,'rgba(56,155,160,.55)'); x.fillStyle=g; x.fillRect(0,0,PW,560);
+  x.fillStyle=GREEN; x.fillRect(0,560,PW,12);
+  if(L.moew){ const h=130,w=L.moew.width*h/L.moew.height; x.drawImage(L.moew,PW-M-w,70,w,h); }
+  if(L.hitw){ const h=150,w=L.hitw.width*h/L.hitw.height; x.drawImage(L.hitw,M,60,w,h); }
+  txt(x,'شواهد الأداء الوظيفي',PW/2,380,'96px Hacen','#fff','center');
+  txt(x,S.year,PW/2,470,'40px CairoP','#cfeee9','center');
+  const rows=[['الاسم',S.name],['الوظيفة',S.job],['المدرسة',S.school]];
+  let y=700; for(const [k,v] of rows){ x.fillStyle='#f2f7f7'; x.beginPath(); x.roundRect(M,y-62,PW-2*M,92,18); x.fill();
+    txt(x,k,PW-M-36,y,'34px Hacen',TEAL); txt(x,v,PW-M-250,y,'38px CairoP',INK); y+=118; }
+  y+=30; txt(x,'محتويات الملف',PW-M,y,'44px Hacen',NAVY); y+=30;
+  x.fillStyle=GREEN; x.fillRect(PW-M-220,y,220,5); y+=70;
+  for(const [k,t] of CATS){ if(!counts[k]) continue; txt(x,t,PW-M-30,y,'34px CairoP',INK); txt(x,counts[k]+' '+(counts[k]>2&&counts[k]<11?'شواهد':'شاهد'),M+30,y,'32px CairoP',MUTE,'left');
+    x.strokeStyle='#e1ebec'; x.lineWidth=2; x.beginPath(); x.moveTo(M,y+24); x.lineTo(PW-M,y+24); x.stroke(); x.fillStyle=GREEN; x.beginPath(); x.arc(PW-M-8,y-11,7,0,7); x.fill(); y+=74; }
+  x.fillStyle=NAVY; x.fillRect(0,PH-70,PW,70); x.fillStyle=GREEN; x.fillRect(0,PH-76,PW,6);
+  txt(x,'الإدارة العامة للتعليم بمنطقة القصيم',PW/2,PH-26,'28px CairoP','#fff','center');
+  return c; }
+function divider(t,n,count){ const [c,x]=canvas(); x.fillStyle=NAVY; x.fillRect(0,0,PW,PH);
+  const g=x.createRadialGradient(PW/2,PH*0.42,50,PW/2,PH*0.42,900); g.addColorStop(0,'rgba(56,155,160,.6)'); g.addColorStop(1,'rgba(13,80,99,0)'); x.fillStyle=g; x.fillRect(0,0,PW,PH);
+  txt(x,t,PW/2,PH*0.45,'120px Hacen','#fff','center'); x.fillStyle=GREEN; x.fillRect(PW/2-110,PH*0.45+50,220,8);
+  txt(x,count+' '+(count>2&&count<11?'شواهد':'شاهد'),PW/2,PH*0.45+140,'44px CairoP','#cfeee9','center');
+  footer(x,n); return c; }
+async function itemPage(it,n){ const [c,x]=canvas();
+  x.fillStyle=NAVY; x.fillRect(0,0,PW,110); txt(x,CN[it.cat]||'',PW-M,72,'40px Hacen','#fff'); x.fillStyle=GREEN; x.fillRect(0,110,PW,6);
+  let y=210; x.font='54px Hacen'; for(const l of wrap(x,it.title,PW-2*M)){ txt(x,l,PW-M,y,'54px Hacen',NAVY); y+=72; }
+  if(it.date){ txt(x,it.date,PW-M,y,'32px CairoP',TEAL); y+=56; }
+  x.font='32px CairoP'; const lines=wrap(x,it.desc,PW-2*M).slice(0,9); for(const l of lines){ txt(x,l,PW-M,y,'32px CairoP',INK); y+=50; }
+  if(it.link){ y+=6; x.font='26px CairoP'; txt(x,'الرابط: ',PW-M,y,'28px CairoP',TEAL); x.direction='ltr'; x.textAlign='left'; x.fillStyle=MUTE; let u=it.link; while(x.measureText(u).width>PW-2*M-140&&u.length>10) u=u.slice(0,-2); if(u!==it.link) u+='…'; x.fillText(u,M,y); y+=46; }
+  y+=20; const ims=(await Promise.all((it.imgs||[]).slice(0,4).map(id=>load(url(id))))).filter(Boolean);
+  const top=y, bot=PH-120, H=bot-top, W=PW-2*M, gap=30;
+  if(ims.length===1) fit(x,ims[0],M,top,W,H);
+  else if(ims.length===2){ const wide=ims.every(i=>i.width>=i.height); if(wide){ const h=(H-gap)/2; fit(x,ims[0],M,top,W,h); fit(x,ims[1],M,top+h+gap,W,h);} else { const w=(W-gap)/2; fit(x,ims[0],PW-M-w,top,w,H); fit(x,ims[1],M,top,w,H);} }
+  else if(ims.length>2){ const w=(W-gap)/2,h=(H-gap)/2; ims.forEach((im,i)=>fit(x,im,i%2?M:PW-M-w,top+Math.floor(i/2)*(h+gap),w,h)); }
+  footer(x,n); return c; }
+
+let pdfBlob=null;
+$('pClose').onclick=()=>$('pdlg').close();
+$('pSave').onclick=async()=>{ if(!pdfBlob) return; const name='شواهد الأداء - '+S.name+'.pdf';
+  try{ if(!dl) throw new Error('none'); await dl.save({filename:name,data:pdfBlob}); $('pMsg').textContent='تم إرسال الملف للتنزيل.'; }
+  catch(err){ $('pMsg').textContent='تعذّر التنزيل، جرّب مرة ثانية.'; } };
+$('pdf').onclick=async()=>{
+  pdfBlob=null; $('pSave').hidden=true; $('pBar').style.width='0'; $('pMsg').textContent='جارٍ تجهيز الصفحات…'; $('pdlg').showModal();
+  if(!window.jspdf){ $('pMsg').textContent='مكتبة PDF لم تُحمّل، تأكد من الإنترنت وأعد المحاولة.'; return; }
+  if(!items.length){ $('pMsg').textContent='أضف شاهدًا واحدًا على الأقل قبل التصدير.'; return; }
+  await Promise.all(['96px Hacen','32px CairoP'].map(f=>document.fonts.load(f).catch(()=>{})));
+  const L={moew:await load('f/moe_w.png'),hitw:await load('f/hittin_w.png')};
+  const counts={}; items.forEach(i=>counts[i.cat]=(counts[i.cat]||0)+1);
+  const order=Object.fromEntries(CATS.map(([k],i)=>[k,i]));
+  const list=[...items].sort((a,b)=>(order[a.cat]-order[b.cat])||(a.created||0)-(b.created||0));
+  const total=1+Object.keys(counts).length+list.length; let done=0;
+  const doc=new window.jspdf.jsPDF({unit:'px',format:[PW,PH],orientation:'portrait',compress:true});
+  const add=c=>{ if(done) doc.addPage([PW,PH],'portrait'); doc.addImage(c.toDataURL('image/jpeg',0.86),'JPEG',0,0,PW,PH); done++; $('pBar').style.width=(done/total*100)+'%'; $('pMsg').textContent=`صفحة ${done} من ${total}…`; };
+  add(await cover(L,counts)); let n=2, last='';
+  for(const it of list){ if(it.cat!==last){ last=it.cat; add(divider(CN[it.cat],n++,counts[it.cat])); await new Promise(r=>setTimeout(r)); }
+    add(await itemPage(it,n++)); await new Promise(r=>setTimeout(r)); }
+  pdfBlob=doc.output('blob');
+  $('pMsg').textContent=`جاهز: ${total} صفحة (${(pdfBlob.size/1048576).toFixed(1)} م.ب). اضغط تنزيل.`; $('pSave').hidden=false;
+};
+
+/* ---------- data (on this device) ---------- */
+let IDB=null;
+function idb(){ return new Promise((ok,no)=>{ const r=indexedDB.open('shawahid',1); r.onupgradeneeded=()=>{ const d=r.result; d.createObjectStore('items',{keyPath:'id'}); d.createObjectStore('imgs'); d.createObjectStore('kv'); }; r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); }
+function tx(st,mode,fn){ return new Promise((ok,no)=>{ const t=IDB.transaction(st,mode); const res=fn(t.objectStore(st)); t.oncomplete=()=>ok(res&&res.result); t.onerror=()=>no(t.error); }); }
+async function refresh(){ items=await tx('items','readonly',s=>s.getAll())||[]; for(const it of items) for(const id of it.imgs||[]) await ensureUrl(id);
+  $('status').textContent=items.length?'':'ابدأ بإضافة أول شاهد، وحط معه صورة العمل ولقطة الشاشة اللي تثبته.'; tabs(); grid(); }
+async function ensureUrl(id){ if(urls[id]) return; const b=await tx('imgs','readonly',s=>s.get(id)); if(b) urls[id]=URL.createObjectURL(b); }
+db={ doc:p=>({ set:async v=>{ if(p==='settings/main') await tx('kv','readwrite',s=>s.put(v,'settings')); else { await tx('items','readwrite',s=>s.put(v)); await refresh(); } },
+               delete:async()=>{ const id=p.split('/')[1]; await tx('items','readwrite',s=>s.delete(id)); await refresh(); } }) };
+assets={ upload:async file=>{ const id='i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); await tx('imgs','readwrite',s=>s.put(file,id)); urls[id]=URL.createObjectURL(file); return {id}; } };
+dl={ save:async({filename,data})=>{ const u=URL.createObjectURL(data); const a=document.createElement('a'); a.href=u; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),60000); } };
+(async()=>{ try{ IDB=await idb(); const st=await tx('kv','readonly',s=>s.get('settings')); if(st){ S={...DEF,...st}; head(); } await refresh(); }
+  catch(e){ $('status').textContent='المتصفح ما سمح بالحفظ في الجهاز. جرّب متصفحًا آخر أو أوقف وضع التصفح الخفي.'; } })();
+const b64=b=>new Promise(ok=>{const r=new FileReader(); r.onload=()=>ok(r.result); r.readAsDataURL(b);});
+$('bk').onclick=()=>{ $('bMsg').textContent=''; $('bdlg').showModal(); };
+$('bClose').onclick=()=>$('bdlg').close();
+$('bOut').onclick=async()=>{ $('bMsg').textContent='جارٍ تجهيز النسخة…'; const imgs={};
+  for(const it of items) for(const id of it.imgs||[]){ const bl=await tx('imgs','readonly',s=>s.get(id)); if(bl) imgs[id]=await b64(bl); }
+  const data=new Blob([JSON.stringify({v:1,settings:S,items,imgs})],{type:'application/json'});
+  const d=new Date(); const name='نسخة شواهدي '+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'.json';
+  await dl.save({filename:name,data}); $('bMsg').textContent='تم. احفظ الملف في مكان آمن.'; };
+$('bIn').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{ const j=JSON.parse(await f.text()); let n=0;
+    for(const [id,du] of Object.entries(j.imgs||{})){ const bl=await (await fetch(du)).blob(); await tx('imgs','readwrite',s=>s.put(bl,id)); }
+    for(const it of j.items||[]){ await tx('items','readwrite',s=>s.put(it)); n++; }
+    if(j.settings){ S={...DEF,...j.settings}; await tx('kv','readwrite',s=>s.put(S,'settings')); head(); }
+    await refresh(); $('bMsg').textContent='تم استرجاع '+n+' شاهد.'; }
+  catch(err){ $('bMsg').textContent='الملف غير صالح.'; } };
+if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
