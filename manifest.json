@@ -1,0 +1,17 @@
+{
+  "name": "مباريات اليوم",
+  "short_name": "مباريات اليوم",
+  "description": "جدول مباريات اليوم بتوقيت السعودية مع القنوات الناقلة والمعلقين، يتحدث يوميًا",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#08130e",
+  "theme_color": "#0f5b3a",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
