@@ -79,6 +79,8 @@ main{max-width:1100px;margin:auto;padding:16px}
 <style>
 dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(5,20,25,.55)}
+dialog:not([open]){display:none!important}
+dialog.pf[open]{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:999;max-height:92vh;overflow:auto;box-shadow:0 0 0 100vmax rgba(5,20,25,.55)}
 .dh{background:var(--navy);color:#fff;padding:14px 18px;font:22px Hacen}
 .db{padding:16px 18px;display:grid;gap:12px;max-height:70vh;overflow:auto}
 label{display:grid;gap:4px;font-weight:700;font-size:15px}
@@ -128,6 +130,9 @@ textarea{min-height:110px;resize:vertical}
   <div class="df"><button class="btn" id="pSave" hidden>تنزيل PDF</button><button class="btn line" id="pClose">إغلاق</button></div>
 </dialog>
 
+<script>
+if(typeof HTMLDialogElement!=='function'||!HTMLDialogElement.prototype.showModal){document.querySelectorAll('dialog').forEach(d=>{d.classList.add('pf');d.showModal=function(){this.setAttribute('open','')};d.show=d.showModal;d.close=function(){this.removeAttribute('open')};});}
+</script>
 <script src="f/jspdf.umd.min.js"></script>
 <script>
 {
