@@ -105,7 +105,7 @@ textarea{min-height:110px;resize:vertical}
     <label>رابط (اختياري)<input id="fLink" inputmode="url" placeholder="https://..."></label>
     <div><b>الصور (صورة العمل ولقطة شاشة تثبته)</b>
       <div class="imgs" id="fImgs"></div>
-      <label class="btn line" style="display:flex;align-items:center;justify-content:center;margin-top:8px">+ إضافة صور<input type="file" id="fFile" accept="image/*" multiple hidden></label>
+      <label class="btn line" style="display:flex;align-items:center;justify-content:center;margin-top:8px">+ إضافة صور أو فيديو<input type="file" id="fFile" accept="image/*,video/*" multiple hidden></label>
       <div class="note" id="upNote"></div>
     </div>
   </div>
@@ -139,6 +139,7 @@ textarea{min-height:110px;resize:vertical}
 if(typeof HTMLDialogElement!=='function'||!HTMLDialogElement.prototype.showModal){document.querySelectorAll('dialog').forEach(d=>{d.classList.add('pf');d.showModal=function(){this.setAttribute('open','')};d.show=d.showModal;d.close=function(){this.removeAttribute('open')};});}
 </script>
 <script src="f/jspdf.umd.min.js"></script>
+<script src="f/qrcode.js"></script>
 <script src="f/firebase-app-compat.js"></script>
 <script src="f/firebase-auth-compat.js"></script>
 <script src="f/firebase-firestore-compat.js"></script>
@@ -192,10 +193,20 @@ $('fFile').onchange=async e=>{
   if(!assets){ $('upNote').textContent='الحفظ في الجهاز غير متاح.'; return; }
   const fs=[...e.target.files]; e.target.value='';
   for(let k=0;k<fs.length;k++){ $('upNote').textContent=`جارٍ رفع الصورة ${k+1} من ${fs.length}…`;
-    try{ const b=await shrink(fs[k]); const r=await assets.upload(new File([b],'shahid.jpg',{type:'image/jpeg'})); imgs.push(r.id); thumbs(); }
+    try{ const isV=/^video\//.test(fs[k].type); if(isV) $('upNote').textContent=`جارٍ أخذ لقطات من الفيديو ${k+1}…`; const b=isV?await vstrip(fs[k]):await shrink(fs[k]); const r=await assets.upload(new File([b],'shahid.jpg',{type:'image/jpeg'})); imgs.push(r.id); thumbs(); }
     catch(err){ $('upNote').textContent='تعذّر رفع صورة: '+(err&&err.message||err); return; } }
   $('upNote').textContent='تم رفع الصور.';
 };
+function vstrip(file){ return new Promise((ok,no)=>{ const v=document.createElement('video'); const u=URL.createObjectURL(file);
+  v.muted=true; v.playsInline=true; v.preload='auto'; v.src=u;
+  const seek=t=>new Promise(r=>{ v.onseeked=()=>r(); v.currentTime=t; });
+  v.onerror=()=>{URL.revokeObjectURL(u); no(new Error('تعذّر قراءة الفيديو'));};
+  v.onloadedmetadata=async()=>{ try{ const d=v.duration||1, fr=[];
+    for(const p of [0.12,0.5,0.88]){ await seek(Math.min(d-0.05,d*p)); const h=900, w=Math.round(v.videoWidth*h/v.videoHeight); const c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(v,0,0,w,h); fr.push(c); }
+    const g=40, W=fr.reduce((a,c)=>a+c.width,0)+g*(fr.length+1), H=900+2*g; const o=document.createElement('canvas'); o.width=W; o.height=H; const x=o.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,W,H);
+    let X=g; for(const c of fr){ x.drawImage(c,X,g); X+=c.width+g; }
+    let m=1, b=null; do{ const z=document.createElement('canvas'); const k=Math.min(1,2400/W)*m; z.width=Math.round(W*k); z.height=Math.round(H*k); z.getContext('2d').drawImage(o,0,0,z.width,z.height); b=await new Promise(r=>z.toBlob(r,'image/jpeg',0.86)); m*=0.8; }while(b&&b.size>1500000&&m>0.3);
+    URL.revokeObjectURL(u); b?ok(b):no(new Error('blob')); }catch(e){ URL.revokeObjectURL(u); no(e); } }; }); }
 $('frm').onsubmit=async e=>{ e.preventDefault(); if(!db){ $('upNote').textContent='الحفظ غير متاح الآن، حاول بعد قليل.'; return; }
   const id=edit?edit.id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const doc={id,cat:$('fCat').value,title:$('fTitle').value.trim(),date:$('fDate').value.trim(),desc:$('fDesc').value.trim(),link:$('fLink').value.trim(),imgs,created:edit?edit.created:Date.now()};
@@ -251,7 +262,13 @@ async function itemPage(it,n){ const [c,x]=canvas();
   let y=210; x.font='54px Hacen'; for(const l of wrap(x,it.title,PW-2*M)){ txt(x,l,PW-M,y,'54px Hacen',NAVY); y+=72; }
   if(it.date){ txt(x,it.date,PW-M,y,'32px CairoP',TEAL); y+=56; }
   x.font='32px CairoP'; const lines=wrap(x,it.desc,PW-2*M).slice(0,9); for(const l of lines){ txt(x,l,PW-M,y,'32px CairoP',INK); y+=50; }
-  if(it.link){ y+=6; x.font='26px CairoP'; txt(x,'الرابط: ',PW-M,y,'28px CairoP',TEAL); x.direction='ltr'; x.textAlign='left'; x.fillStyle=MUTE; let u=it.link; while(x.measureText(u).width>PW-2*M-140&&u.length>10) u=u.slice(0,-2); if(u!==it.link) u+='…'; x.fillText(u,M,y); y+=46; }
+  if(it.link){ y+=6; let q=null; try{ if(window.qrcode){ q=qrcode(0,'M'); q.addData(it.link); q.make(); } }catch(e){ q=null; }
+    if(q){ const n=q.getModuleCount(), S2=190, cs=S2/n, qx=M, qy=y-34; x.fillStyle='#fff'; x.fillRect(qx-8,qy-8,S2+16,S2+16); x.fillStyle=NAVY;
+      for(let r=0;r<n;r++) for(let cc=0;cc<n;cc++) if(q.isDark(r,cc)) x.fillRect(qx+cc*cs,qy+r*cs,Math.ceil(cs),Math.ceil(cs));
+      x.strokeStyle=TEAL; x.lineWidth=3; x.strokeRect(qx-8,qy-8,S2+16,S2+16);
+      txt(x,'لمشاهدة العمل امسح الرمز',PW-M,y+40,'34px Hacen',NAVY);
+      x.font='24px CairoP'; x.direction='ltr'; x.textAlign='right'; x.fillStyle=MUTE; let u=it.link; while(x.measureText(u).width>PW-2*M-260&&u.length>10) u=u.slice(0,-2); if(u!==it.link) u+='…'; x.fillText(u,PW-M,y+90); y+=S2+20; }
+    else { x.font='26px CairoP'; txt(x,'الرابط: ',PW-M,y,'28px CairoP',TEAL); x.direction='ltr'; x.textAlign='left'; x.fillStyle=MUTE; let u=it.link; while(x.measureText(u).width>PW-2*M-140&&u.length>10) u=u.slice(0,-2); if(u!==it.link) u+='…'; x.fillText(u,M,y); y+=46; } }
   y+=20; const ims=(await Promise.all((it.imgs||[]).slice(0,4).map(id=>load(url(id))))).filter(Boolean);
   const top=y, bot=PH-120, H=bot-top, W=PW-2*M, gap=30;
   if(ims.length===1) fit(x,ims[0],M,top,W,H);
