@@ -50,6 +50,7 @@ button{cursor:pointer}
     <button class="btn ghost" id="pdf">تصدير PDF</button>
     <button class="btn ghost" id="set">بياناتي</button>
     <button class="btn ghost" id="bk">نسخة احتياطية</button>
+    <button class="btn ghost" id="cloud">☁️ دخول للمزامنة</button>
     <button class="btn" id="inst" hidden style="background:#f2b544;color:#10333c">📲 ثبّت التطبيق</button>
   </div>
 </div></header>
@@ -123,7 +124,7 @@ textarea{min-height:110px;resize:vertical}
 </form></dialog>
 
 <dialog id="bdlg"><div class="dh">النسخة الاحتياطية</div>
-  <div class="db"><div>شواهدك محفوظة في هذا الجهاز فقط. خذ نسخة احتياطية كل فترة واحفظها في ملفاتك أو أرسلها لنفسك، وتقدر ترجعها في أي جهاز.</div><div class="note" id="bMsg"></div></div>
+  <div class="db"><div>شواهدك محفوظة في هذا الجهاز، وإذا سجّلت الدخول بحساب Google تُحفظ في حسابك أيضًا وتظهر في كل أجهزتك. ومع ذلك خذ نسخة احتياطية كل فترة للاحتياط.</div><div class="note" id="bMsg"></div></div>
   <div class="df"><button class="btn" id="bOut">تنزيل نسخة احتياطية</button><label class="btn line" style="display:flex;align-items:center">استرجاع من ملف<input type="file" id="bIn" accept=".json,application/json" hidden></label><button class="btn line" id="bClose">إغلاق</button></div>
 </dialog>
 <dialog id="pdlg"><div class="dh">تصدير ملف الشواهد</div>
@@ -138,6 +139,9 @@ textarea{min-height:110px;resize:vertical}
 if(typeof HTMLDialogElement!=='function'||!HTMLDialogElement.prototype.showModal){document.querySelectorAll('dialog').forEach(d=>{d.classList.add('pf');d.showModal=function(){this.setAttribute('open','')};d.show=d.showModal;d.close=function(){this.removeAttribute('open')};});}
 </script>
 <script src="f/jspdf.umd.min.js"></script>
+<script src="f/firebase-app-compat.js"></script>
+<script src="f/firebase-auth-compat.js"></script>
+<script src="f/firebase-firestore-compat.js"></script>
 <script>
 {
 const CATS=[['init','المبادرات'],['course','الدورات والبرامج'],['post','البوستات'],['info','الإنفوجرافيك'],['motion','الموشن جرافيك'],['video','الفيديو'],['design','التصاميم'],['other','أعمال أخرى']];
@@ -305,8 +309,61 @@ $('bIn').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f
     for(const [id,du] of Object.entries(j.imgs||{})){ const bl=await (await fetch(du)).blob(); await tx('imgs','readwrite',s=>s.put(bl,id)); }
     for(const it of j.items||[]){ await tx('items','readwrite',s=>s.put(it)); n++; }
     if(j.settings){ S={...DEF,...j.settings}; await tx('kv','readwrite',s=>s.put(S,'settings')); head(); }
-    await refresh(); $('bMsg').textContent='تم استرجاع '+n+' شاهد.'; }
+    await refresh(); $('bMsg').textContent='تم استرجاع '+n+' شاهد.';
+    if(typeof CU!=='undefined'&&CU){ $('bMsg').textContent+=' جارٍ رفعها إلى حسابك…'; for(const it of j.items||[]) await pushItem({...it,updated:Date.now()}); $('bMsg').textContent='تم استرجاع '+n+' شاهد ورفعها إلى حسابك.'; } }
   catch(err){ $('bMsg').textContent='الملف غير صالح.'; } };
+/* ---------- cloud sync (Firebase) ---------- */
+const FB={apiKey:"AIzaSyBP8bTM67gqWchJsKGg7qMXmd3hgYfHZNs",authDomain:"shawahid-cf0d8.firebaseapp.com",projectId:"shawahid-cf0d8",storageBucket:"shawahid-cf0d8.firebasestorage.app",messagingSenderId:"510807004742",appId:"1:510807004742:web:af9ae6333ef0742bc41c47"};
+let CU=null, FS=null, AU=null, unsub=null, syncing=false;
+const cloudBtn=$('cloud'); const cl=t=>{cloudBtn.textContent=t;};
+const idbReady=async()=>{ while(!IDB) await new Promise(r=>setTimeout(r,100)); };
+const uref=()=>FS.collection('users').doc(CU.uid);
+async function small(bl){ const u=URL.createObjectURL(bl);
+  const im=await new Promise((ok,no)=>{const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=u;});
+  let m=1600,q=0.82,d='';
+  for(let k=0;k<7;k++){ const sc=Math.min(1,m/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+    const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); d=c.toDataURL('image/jpeg',q); if(d.length<900000) break; m*=0.8; q=Math.max(0.5,q-0.07); }
+  URL.revokeObjectURL(u); return d; }
+async function upImg(id){ const r=uref().collection('imgs').doc(id); if((await r.get()).exists) return;
+  const bl=await tx('imgs','readonly',st=>st.get(id)); if(bl) await r.set({d:await small(bl)}); }
+async function downImg(id){ if(await tx('imgs','readonly',st=>st.get(id))) return;
+  const sn=await uref().collection('imgs').doc(id).get(); if(!sn.exists) return;
+  const bl=await (await fetch(sn.data().d)).blob(); await tx('imgs','readwrite',st=>st.put(bl,id)); }
+async function pushItem(it){ if(!CU) return; for(const id of it.imgs||[]) await upImg(id); await uref().collection('items').doc(it.id).set(it); }
+const _doc=db.doc;
+db={ doc:p=>{ const o=_doc(p); return {
+  set:async v=>{ if(p!=='settings/main') v={...v,updated:Date.now()}; await o.set(v);
+    if(CU){ try{ if(p==='settings/main') await uref().collection('kv').doc('settings').set(v); else await pushItem(v); cl('☁️ متزامن'); }catch(e){ cl('☁️ لم تكتمل المزامنة'); } } },
+  delete:async()=>{ await o.delete(); if(CU){ try{ await uref().collection('items').doc(p.split('/')[1]).delete(); }catch(e){} } } }; } };
+async function fullSync(){ await idbReady(); syncing=true; cl('☁️ جارٍ المزامنة…');
+  const cloud={}; (await uref().collection('items').get()).forEach(d=>{cloud[d.id]=d.data();});
+  const local=await tx('items','readonly',st=>st.getAll())||[]; const lm=Object.fromEntries(local.map(i=>[i.id,i]));
+  for(const [id,it] of Object.entries(cloud)){ const l=lm[id];
+    if(l&&(l.updated||0)>(it.updated||0)) await pushItem(l);
+    else { for(const im of it.imgs||[]) await downImg(im); await tx('items','readwrite',st=>st.put(it)); } }
+  for(const it of local) if(!cloud[it.id]) await pushItem(it);
+  const ks=await uref().collection('kv').doc('settings').get();
+  if(ks.exists){ S={...DEF,...ks.data()}; await tx('kv','readwrite',st=>st.put(S,'settings')); head(); } else await uref().collection('kv').doc('settings').set(S);
+  await refresh(); syncing=false; live(); cl('☁️ متزامن'); }
+function live(){ if(unsub) unsub();
+  unsub=uref().collection('items').onSnapshot(async qs=>{ if(syncing) return; let ch=false;
+    for(const c of qs.docChanges()){ if(c.doc.metadata.hasPendingWrites) continue;
+      if(c.type==='removed'){ await tx('items','readwrite',st=>st.delete(c.doc.id)); ch=true; }
+      else { const it=c.doc.data(); for(const im of it.imgs||[]) await downImg(im); await tx('items','readwrite',st=>st.put(it)); ch=true; } }
+    if(ch) await refresh(); }); }
+if(window.firebase){ try{
+  firebase.initializeApp(FB); AU=firebase.auth(); FS=firebase.firestore();
+  AU.onAuthStateChanged(async u=>{ CU=u;
+    if(u){ try{ await fullSync(); }catch(e){ syncing=false; cl('☁️ تعذّرت المزامنة'); console.error(e); } }
+    else { if(unsub){unsub(); unsub=null;} cl('☁️ دخول للمزامنة'); } });
+  AU.getRedirectResult().catch(e=>alert('تعذّر تسجيل الدخول: '+(e.message||e)));
+}catch(e){ cloudBtn.hidden=true; } } else cloudBtn.hidden=true;
+cloudBtn.onclick=async()=>{ if(!AU) return;
+  if(CU){ if(confirm('تسجيل الخروج من المزامنة في هذا الجهاز؟\nشواهدك تبقى محفوظة في حسابك وفي هذا الجهاز.')) await AU.signOut(); return; }
+  const pv=new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({prompt:'select_account'});
+  try{ await AU.signInWithPopup(pv); }
+  catch(e){ const c=e&&e.code||''; if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/cancelled-popup-request') AU.signInWithRedirect(pv);
+    else if(c!=='auth/popup-closed-by-user') alert('تعذّر تسجيل الدخول: '+(e.message||e)); } };
 if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
