@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>وضوح – تحسين مقاطع العائلة</title>
+<meta name="theme-color" content="#0e4b3b">
+<style>
+@font-face{font-family:H;src:url(f/hacen.ttf)}
+@font-face{font-family:C;src:url(f/cairoplay.ttf)}
+@font-palette-values --dk{font-family:C;override-colors:0 #1d2b26,1 #1d2b26,2 #1d2b26,3 #1d2b26}
+@font-palette-values --mu{font-family:C;override-colors:0 #5f6f68,1 #5f6f68,2 #5f6f68,3 #5f6f68}
+@font-palette-values --wh{font-family:C;override-colors:0 #fff,1 #fff,2 #fff,3 #fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f1ea;font-family:C;font-palette:--dk;color:#1d2b26;-webkit-tap-highlight-color:transparent}
+header{background:#0e4b3b;color:#fff;padding:22px 18px 18px;text-align:center}
+header h1{margin:0;font-family:H;font-size:34px;font-weight:normal}
+header p{margin:6px 0 0;font-size:15px;font-palette:--wh;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 6px 18px rgba(20,50,40,.07)}
+h2{font-family:H;font-weight:normal;font-size:22px;margin:0 0 12px;color:#0e4b3b}
+.pick{display:block;border:3px dashed #9ed9c0;border-radius:18px;padding:30px 10px;text-align:center;cursor:pointer;background:#f3faf6}
+.pick b{font-family:H;font-weight:normal;font-size:22px;color:#0e4b3b;display:block;margin-bottom:4px}
+.pick input{display:none}
+.mu{font-palette:--mu;color:#5f6f68;font-size:14px}
+.presets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.btn{border:0;border-radius:16px;padding:14px 10px;font-family:H;font-size:18px;cursor:pointer;background:#e3f4ec;color:#0e4b3b}
+.btn.on{background:#0e4b3b;color:#fff}
+.btn.main{background:#0e4b3b;color:#fff;width:100%;font-size:21px;padding:16px}
+.btn.gold{background:#c9a45c;color:#fff}
+.btn:disabled{opacity:.5}
+.sl{margin:14px 0}
+.sl label{display:flex;justify-content:space-between;font-family:H;font-size:17px;color:#0e4b3b}
+.sl input{width:100%;accent-color:#0e4b3b}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{border:2px solid #cfe3da;border-radius:30px;padding:8px 16px;background:#fff;font-family:H;font-size:16px;color:#0e4b3b;cursor:pointer}
+.chip.on{background:#0e4b3b;border-color:#0e4b3b;color:#fff}
+#stage{position:relative;border-radius:16px;overflow:hidden;background:#111;touch-action:none}
+#stage img{display:block;width:100%}
+#after{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+#after img{width:100%;height:100%;object-fit:contain}
+#bar{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;box-shadow:0 0 6px #000}
+#bar:after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#0e4b3b;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.tag{position:absolute;top:8px;padding:3px 10px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-family:H;font-size:13px}
+#focus{position:absolute;width:34px;height:34px;border:3px solid #c9a45c;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;display:none}
+progress{width:100%;height:16px;accent-color:#0e4b3b}
+.hide{display:none}
+#log{display:none;font-size:12px;direction:ltr;white-space:pre-wrap;max-height:90px;overflow:auto;color:#999}
+video{width:100%;border-radius:16px;background:#000}
+footer{text-align:center;padding:10px 0 30px;font-size:13px}
+.warn{background:#fff4d6;border-radius:14px;padding:10px 14px;font-size:14px;color:#8a5a00}
+</style>
+</head>
+<body>
+<header>
+  <h1>وضوح</h1>
+  <p>حسّن مقاطعك العائلية القديمة.. من جوالك</p>
+</header>
+<main>
+  <div class="card">
+    <label class="pick"><input id="file" type="file" accept="video/*"><b>اختر المقطع</b><span class="mu">المعالجة تتم على جهازك نفسه.. ولا يُرفع المقطع لأي مكان</span></label>
+    <div id="info" class="mu" style="margin-top:10px"></div>
+  </div>
+
+  <div id="tools" class="hide">
+    <div class="card">
+      <h2>المعاينة</h2>
+      <div id="stage"><canvas id="pv" style="display:block;width:100%;height:auto"></canvas><div id="bar"></div><span class="tag" style="right:8px">قبل</span><span class="tag" style="left:8px;background:#0e4b3b">بعد</span><div id="focus"></div></div>
+      <div class="sl"><label><span>لحظة المعاينة</span><span id="tv">0</span></label><input id="t" type="range" min="0" max="10" step="0.1" value="0"></div>
+      <p class="mu" id="hint" style="margin:0">اسحب الخط الأبيض للمقارنة.</p>
+    </div>
+
+    <div class="card">
+      <h2>تحسين جاهز</h2>
+      <div class="presets">
+        <button class="btn" data-p="auto">تحسين تلقائي</button>
+        <button class="btn" data-p="old">مقطع قديم وباهت</button>
+        <button class="btn" data-p="dark">مقطع مظلم</button>
+        <button class="btn" data-p="none">بدون تحسين</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>ضبط يدوي</h2>
+      <div class="sl"><label><span>الإضاءة</span><span id="v_br"></span></label><input id="br" type="range" min="-0.25" max="0.25" step="0.01"></div>
+      <div class="sl"><label><span>إضاءة الظلال</span><span id="v_ga"></span></label><input id="ga" type="range" min="0.7" max="1.8" step="0.05"></div>
+      <div class="sl"><label><span>التباين</span><span id="v_co"></span></label><input id="co" type="range" min="0.7" max="1.6" step="0.02"></div>
+      <div class="sl"><label><span>الألوان</span><span id="v_sa"></span></label><input id="sa" type="range" min="0.4" max="2" step="0.05"></div>
+      <div class="sl"><label><span>الحدّة</span><span id="v_sh"></span></label><input id="sh" type="range" min="0" max="2" step="0.1"></div>
+      <div class="sl"><label><span>إزالة التشويش</span><span id="v_dn"></span></label><input id="dn" type="range" min="0" max="8" step="0.5"></div>
+    </div>
+
+    <div class="card">
+      <h2>التقريب والزاوية</h2>
+      <div class="sl"><label><span>التقريب</span><span id="v_zo"></span></label><input id="zo" type="range" min="1" max="3" step="0.1"></div>
+      <p class="mu" style="margin:0 0 12px">عند التقريب: المس الصورة على الشخص الذي تريده، فيصير هو وسط المقطع.</p>
+      <div class="row" id="rot">
+        <span style="font-family:H;color:#0e4b3b">التدوير:</span>
+        <button class="chip on" data-r="0">بدون</button><button class="chip" data-r="90">لليمين</button><button class="chip" data-r="270">لليسار</button><button class="chip" data-r="180">مقلوب</button>
+      </div>
+      <div class="row" style="margin-top:14px">
+                <label class="chip" style="display:flex;gap:8px;align-items:center"><input id="au" type="checkbox" checked style="accent-color:#0e4b3b;width:20px;height:20px">الإبقاء على الصوت</label>
+      </div>
+      <div class="row" id="res" style="margin-top:14px">
+        <span style="font-family:H;color:#0e4b3b">الجودة:</span>
+        <button class="chip" data-h="720">720p</button><button class="chip on" data-h="1080">1080p</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <button id="go" class="btn main">حسّن المقطع كاملاً</button>
+      <div id="prog" class="hide" style="margin-top:14px">
+        <progress id="pb" max="1" value="0"></progress>
+        <p class="mu" id="pt" style="margin:6px 0 0">جارٍ التحضير…</p>
+      </div>
+      <div id="out" class="hide" style="margin-top:14px">
+        <video id="vout" controls playsinline></video>
+        <div class="row" style="margin-top:10px"><a id="dl" class="btn gold" style="flex:1;text-align:center;text-decoration:none" download>حفظ المقطع</a><button id="share" class="btn" style="flex:1">مشاركة</button></div>
+      </div>
+      <div id="log"></div>
+    </div>
+  </div>
+
+  <div class="card warn">التحسين يجعل المقطع أوضح وأجمل، لكنه لا يصنع تفاصيل لم تصوَّر أصلاً. ومدة التحسين تقارب مدة المقطع نفسه، فاترك الصفحة مفتوحة حتى ينتهي.</div>
+</main>
+<footer class="mu">وضوح · إعداد محمد العتيق</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
