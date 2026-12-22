@@ -96,7 +96,8 @@ async function unlock() {
 /* ---------- auto lock ---------- */
 function bumpIdle() { clearTimeout(idleT); if (DEK) idleT = setTimeout(() => showLock('قُفلت الخزنة تلقائياً'), autoLock * 1000); }
 ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart'].forEach((e) => window.addEventListener(e, bumpIdle, { passive: true }));
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && DEK) showLock(); });
+let picking = false;
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && DEK && !picking) showLock(); });
 window.addEventListener('blur', () => { /* keep: switching windows locks via visibility on minimize */ });
 
 /* ---------- items ---------- */
@@ -161,8 +162,9 @@ async function addFiles(list) {
   await loadItems();
   alert('تم الحفظ في الخزنة ✓\nالملفات الأصلية ما زالت في مكانها على الجهاز. احذفها بنفسك إذا أردت ألا تبقى ظاهرة.');
 }
-$('add').onclick = () => $('fi').click();
-$('fi').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
+$('add').onclick = () => { picking = true; setTimeout(() => { picking = false; }, 120000); $('fi').click(); };
+$('fi').onchange = (e) => { picking = false; addFiles(e.target.files); e.target.value = ''; };
+$('fi').addEventListener('cancel', () => { picking = false; });
 let dragN = 0;
 window.addEventListener('dragenter', (e) => { if (!DEK) return; e.preventDefault(); dragN++; $('drop').classList.remove('hide'); });
 window.addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('drop').classList.add('hide'); } });

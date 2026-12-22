@@ -43,6 +43,7 @@ header .t{font-size:18px;font-weight:bold;flex:1}
 #stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #stage img,#stage video{max-width:100%;max-height:100%}
 #busy{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;display:flex;align-items:center;justify-content:center;font-size:18px}
+@media(max-width:560px){header{flex-wrap:wrap;padding:10px}header .t{flex-basis:100%;font-size:16px}.hb{padding:8px 10px;font-size:13px}#grid{grid-template-columns:repeat(2,1fr);gap:8px;padding:10px}#view .bar{flex-wrap:wrap}.box{width:92vw;padding:26px 20px}}
 dialog{background:#2b3137;color:#e9edf0;border:0;border-radius:18px;padding:22px;width:340px}
 dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h3{margin:0 0 12px}
