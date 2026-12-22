@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>34212</title>
+<meta name="theme-color" content="#1f2428">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1f2428;color:#e9edf0;font-family:"Segoe UI",Tahoma,sans-serif}
+.hide{display:none!important}
+button{font-family:inherit;cursor:pointer}
+/* lock screen */
+#lock{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#1f2428}
+.box{background:#2b3137;border-radius:22px;padding:32px 34px;width:340px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.box h1{margin:0 0 6px;font-size:22px}
+.box p{margin:0 0 18px;color:#9aa4ad;font-size:14px;line-height:1.6}
+.pin{width:100%;font-size:24px;text-align:center;letter-spacing:8px;padding:12px;border-radius:12px;border:2px solid #3d454c;background:#1f2428;color:#fff;outline:none;margin-bottom:10px;-webkit-text-security:disc}
+.pin:focus{border-color:#6fbf9f}
+.go{width:100%;padding:13px;border:0;border-radius:12px;background:#2f8f6b;color:#fff;font-size:17px}
+.msg{min-height:20px;margin-top:10px;font-size:14px;color:#ff8a80}
+.warn{margin-top:14px;font-size:12.5px;color:#e0b45a;line-height:1.6}
+/* app */
+#app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#2b3137;border-bottom:1px solid #3d454c}
+header .t{font-size:18px;font-weight:bold;flex:1}
+.hb{border:0;border-radius:10px;padding:9px 14px;background:#3d454c;color:#e9edf0;font-size:14px}
+.hb.pri{background:#2f8f6b;color:#fff}
+#info{font-size:12px;color:#9aa4ad;padding:6px 16px}
+#grid{flex:1;overflow:auto;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-content:start}
+.it{position:relative;background:#2b3137;border-radius:14px;overflow:hidden;aspect-ratio:1;cursor:pointer}
+.it img{width:100%;height:100%;object-fit:cover;display:block}
+.it .badge{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);border-radius:8px;padding:2px 8px;font-size:12px}
+.it .nm{position:absolute;inset:auto 0 0 0;padding:20px 8px 6px;font-size:11px;background:linear-gradient(transparent,rgba(0,0,0,.7));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#empty{grid-column:1/-1;text-align:center;color:#9aa4ad;padding:80px 10px;line-height:2}
+#drop{position:fixed;inset:0;background:rgba(47,143,107,.25);border:4px dashed #6fbf9f;display:flex;align-items:center;justify-content:center;font-size:26px;z-index:50}
+/* viewer */
+#view{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column}
+#view .bar{display:flex;gap:8px;padding:10px;background:#111;align-items:center}
+#view .bar span{flex:1;font-size:13px;color:#ccc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#stage img,#stage video{max-width:100%;max-height:100%}
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:70;display:flex;align-items:center;justify-content:center;font-size:18px}
+dialog{background:#2b3137;color:#e9edf0;border:0;border-radius:18px;padding:22px;width:340px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:0 0 12px}
+dialog label{display:block;font-size:13px;color:#9aa4ad;margin:10px 0 4px}
+dialog select,dialog input{width:100%;padding:9px;border-radius:10px;border:1px solid #3d454c;background:#1f2428;color:#fff;font-size:15px}
+</style>
+</head>
+<body>
+<div id="lock">
+  <div class="box">
+    <div style="font-size:40px">🔒</div>
+    <h1 id="lt">34212</h1>
+    <p id="lp">اكتب الرقم السري</p>
+    <input id="p1" class="pin" type="text" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" readonly data-lpignore="true">
+    <input id="p2" class="pin hide" type="text" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" readonly data-lpignore="true" placeholder="أعد كتابة الرقم">
+    <button id="go" class="go">فتح</button>
+    <div id="lm" class="msg"></div>
+    <div id="lw" class="warn hide">⚠️ إذا نسيت هذا الرقم لا يمكن فتح الملفات أبداً، ولا يمكن استرجاعه.</div>
+  </div>
+</div>
+
+<div id="app" class="hide">
+  <header>
+    <div class="t">الخزنة</div>
+    <button id="add" class="hb pri">＋ إضافة صور ومقاطع</button>
+    <button id="set" class="hb">الإعدادات</button>
+    <button id="lk" class="hb">قفل</button>
+  </header>
+  <div id="info"></div>
+  <div id="grid"></div>
+  <input id="fi" type="file" multiple accept="image/*,video/*" class="hide">
+</div>
+
+<div id="drop" class="hide">أفلت الملفات هنا</div>
+<div id="view" class="hide">
+  <div class="bar">
+    <button id="vx" class="hb">إغلاق</button>
+    <span id="vn"></span>
+    <button id="vp" class="hb">◀ السابق</button>
+    <button id="vnx" class="hb">التالي ▶</button>
+    <button id="vs" class="hb">حفظ نسخة</button>
+    <button id="vd" class="hb" style="background:#8b2e27">حذف</button>
+  </div>
+  <div id="stage"></div>
+</div>
+<div id="busy" class="hide"></div>
+
+<dialog id="dlg">
+  <h3>الإعدادات</h3>
+  <label>القفل التلقائي إذا لم تُستخدم الخزنة</label>
+  <select id="al">
+    <option value="15">بعد ١٥ ثانية</option>
+    <option value="30">بعد ٣٠ ثانية</option>
+    <option value="60">بعد دقيقة</option>
+    <option value="300">بعد ٥ دقائق</option>
+  </select>
+  <label style="margin-top:16px">تغيير الرقم السري</label>
+  <input id="o1" class="pin" style="font-size:16px;letter-spacing:4px" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="الرقم الحالي">
+  <input id="n1" class="pin" style="font-size:16px;letter-spacing:4px" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="الرقم الجديد">
+  <input id="n2" class="pin" style="font-size:16px;letter-spacing:4px" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="الجديد مرة ثانية">
+  <div id="dm" class="msg"></div>
+  <div style="display:flex;gap:8px;margin-top:12px">
+    <button id="ds" class="go">حفظ</button>
+    <button id="dc" class="hb" style="width:100%">إغلاق</button>
+  </div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
