@@ -46,7 +46,7 @@ input,textarea,select{font-family:inherit;font-size:15px}
 .sec-t small{color:var(--mut)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .p{background:var(--card);border-radius:16px;padding:10px;border:1px solid var(--line);display:flex;flex-direction:column;position:relative}
-.p .im{height:92px;border-radius:12px;background:var(--gl);display:grid;place-items:center;font-size:50px;margin-bottom:8px}
+.p .im{height:120px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:50px;margin-bottom:8px;overflow:hidden}.p .im img{width:100%;height:100%;object-fit:contain}.ci .em img,.prow .em img{width:100%;height:100%;object-fit:contain;border-radius:10px}
 .p .nm{font-weight:500;font-size:14px;line-height:1.35;min-height:38px;flex:1}
 .p .un{color:var(--mut);font-size:12px;margin-top:2px}
 .p .bt{margin-top:6px}.p .ctl{margin-top:8px}.p .ctl .add{width:100%;height:38px;font-size:15px;font-weight:700}.p .ctl .qty{justify-content:space-between}
@@ -106,7 +106,7 @@ textarea,input.f{width:100%;border:1px solid var(--line);border-radius:12px;padd
 .acts button{flex:1;border-radius:11px;padding:10px;font-size:13.5px;font-weight:700}
 .wa{background:#25d366;color:#fff}
 .prow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line)}
-.prow .em{font-size:26px;width:40px;text-align:center}
+.prow .em{font-size:26px;width:44px;text-align:center;display:grid;place-items:center}
 .prow .t{flex:1;font-size:14px}
 .prow input{width:70px;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center}
 .sw{width:46px;height:26px;border-radius:20px;background:#cfd8d3;position:relative;flex:0 0 auto}
@@ -138,10 +138,10 @@ const P0=[
 ['ric','pantry','أرز بسمتي','🍚',42,'٥ كجم',0,48],['sug','pantry','سكر','🧂',9,'٢ كجم',0,0],['flo','pantry','دقيق','🌾',5,'١ كجم',0,0],['oil','pantry','زيت دوار الشمس','🫗',16,'١٫٥ لتر',0,0],['pas','pantry','معكرونة','🍝',4,'٥٠٠ جم',0,0],['tun','pantry','تونة','🥫',13,'٣ علب',0,0],['bea','pantry','فول مدمس','🫘',4,'علبة',0,0],
 ['chi','snack','شيبس','🍟',12,'١٢ كيس',0,0],['bis','snack','بسكويت','🍪',9,'علبة',0,0],['dat','snack','تمر سكري','🌴',25,'١ كجم',0,30],['nut','snack','مكسرات مشكلة','🥜',22,'٤٠٠ جم',0,0],
 ['dis','clean','سائل غسيل صحون','🧴',9,'٧٥٠ مل',0,0],['det','clean','مسحوق غسيل','🧺',32,'٣ كجم',0,0],['tis','clean','مناديل','🧻',25,'١٠ علب',0,0],['blc','clean','مبيّض','🫧',11,'٣٫٧٨ لتر',0,0]];
-const K='rayhan_v1';
+const K='rayhan_v2';
 let S=load();
 function load(){try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.products)return s}catch(e){}
- return{products:P0.map(a=>({id:a[0],cat:a[1],name:a[2],em:a[3],price:a[4],unit:a[5],kg:!!a[6],old:a[7]||0,on:true})),cart:{},orders:[],fav:[],seq:1001}}
+ return{products:P0.map(a=>({id:a[0],cat:a[1],name:a[2],em:a[3],price:a[4],unit:a[5],kg:!!a[6],old:a[7]||0,on:true,img:'img/'+a[0]+'.jpg'})),cart:{},orders:[],fav:[],seq:1001}}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 let V='shop',CAT='all',Q='',QR='',ATAB='orders';
 const $=s=>document.querySelector(s);
@@ -157,7 +157,8 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 function setQ(id,d){const p=P(id);let q=(S.cart[id]||0)+d*step(p);q=Math.round(q*10)/10;if(q<=0)delete S.cart[id];else S.cart[id]=q;save();render()}
 function qtyCtl(p){const q=S.cart[p.id]||0;if(!p.on)return `<span class="un">غير متوفر</span>`;
  return q?`<div class="qty"><button onclick="setQ('${p.id}',1)">+</button><span>${qtxt(p,q)}</span><button onclick="setQ('${p.id}',-1)">−</button></div>`:`<button class="add" onclick="setQ('${p.id}',1)" aria-label="أضف">${V=='cart'?'+':'+ أضف'}</button>`}
-function card(p){return `<div class="p ${p.on?'':'na'}">${p.old?`<span class="sale">خصم</span>`:''}<div class="im">${p.em}</div><div class="nm">${p.name}</div><div class="un">${p.kg?'السعر لكل كيلو':p.unit}</div><div class="bt"><span class="price">${money(p.price)}${p.old?`<s>${money(p.old)}</s>`:''}</span></div><div class="ctl">${qtyCtl(p)}</div></div>`}
+function pic(p){return p.img?`<img src="${p.img}" alt="" loading="lazy">`:p.em}
+function card(p){return `<div class="p ${p.on?'':'na'}">${p.old?`<span class="sale">خصم</span>`:''}<div class="im">${pic(p)}</div><div class="nm">${p.name}</div><div class="un">${p.kg?'السعر لكل كيلو':p.unit}</div><div class="bt"><span class="price">${money(p.price)}${p.old?`<s>${money(p.old)}</s>`:''}</span></div><div class="ctl">${qtyCtl(p)}</div></div>`}
 function shop(){
  const list=S.products.filter(p=>Q?p.name.includes(Q):(CAT=='all'||p.cat==CAT));
  const offers=S.products.filter(p=>p.old&&p.on);
@@ -176,7 +177,7 @@ function cart(){
  const L=cartLines();if(!L.length)return `<div class="page"><div class="ph"><h2>السلة</h2></div><div class="empty"><div class="em">🛒</div><p>سلتك فارغة</p><button class="btn" style="max-width:220px" onclick="go('shop')">تسوّق الآن</button></div></div>`;
  const s=sub(),f=fee(s),ok=s>=STORE.min;
  return `<div class="page"><div class="ph"><h2>السلة</h2></div>
- <div class="box">${L.map(l=>`<div class="ci"><div class="em">${l.p.em}</div><div class="t">${l.p.name}<small>${money(l.p.price*l.q)}</small></div>${qtyCtl(l.p)}</div>`).join('')}</div>
+ <div class="box">${L.map(l=>`<div class="ci"><div class="em" style="background:#fff;border:1px solid var(--line)">${pic(l.p)}</div><div class="t">${l.p.name}<small>${money(l.p.price*l.q)}</small></div>${qtyCtl(l.p)}</div>`).join('')}</div>
  ${!ok?`<div class="note">الحد الأدنى للطلب ${ar(STORE.min)} ريال، أضف منتجات بـ ${money(STORE.min-s)} لإتمام الطلب.</div>`:s<STORE.free?`<div class="note">أضف بـ ${money(STORE.free-s)} ويصير التوصيل مجاناً 🎉</div>`:''}
  <div class="box"><h4>🚚 الاستلام</h4><div class="opt" id="mode"><label><input type="radio" name="m" value="d" checked onchange="updSum()"><span>توصيل للبيت</span></label><label><input type="radio" name="m" value="p" onchange="updSum()"><span>استلام من المحل</span></label></div></div>
  <div class="box"><h4>⏰ وقت التوصيل</h4><div class="opt"><label><input type="radio" name="t" value="الآن" checked><span>الآن</span></label><label><input type="radio" name="t" value="بعد العصر"><span>بعد العصر</span></label><label><input type="radio" name="t" value="بعد المغرب"><span>بعد المغرب</span></label></div></div>
@@ -191,7 +192,7 @@ function place(){
  const s=sub(),mode=val('m'),f=mode=='p'?0:fee(s),addr=($('#addr')||{}).value||'';
  if(mode=='d'&&!addr.trim()){toast('اكتب عنوان التوصيل');$('#addr').focus();return}
  S.addr=addr;
- const o={no:S.seq++,at:Date.now(),lines:cartLines().map(l=>({id:l.p.id,name:l.p.name,em:l.p.em,q:l.q,kg:l.p.kg,price:l.p.price})),sub:s,fee:f,total:s+f,mode,time:val('t'),rep:val('r'),pay:val('pay'),addr,note:($('#nt')||{}).value||'',st:0,mine:true,seen:false};
+ const o={no:S.seq++,at:Date.now(),lines:cartLines().map(l=>({id:l.p.id,name:l.p.name,em:l.p.em,img:l.p.img,q:l.q,kg:l.p.kg,price:l.p.price})),sub:s,fee:f,total:s+f,mode,time:val('t'),rep:val('r'),pay:val('pay'),addr,note:($('#nt')||{}).value||'',st:0,mine:true,seen:false};
  S.orders.unshift(o);S.cart={};save();toast('تم إرسال طلبك ✅');go('orders');beepLater=true}
 function reorder(no){const o=S.orders.find(x=>x.no==no);o.lines.forEach(l=>{const p=P(l.id);if(p&&p.on)S.cart[l.id]=l.q});save();toast('أضفنا طلبك المعتاد للسلة');go('cart')}
 const STS=[['استلمنا الطلب','📝'],['جاري التجهيز','🧺'],['خرج للتوصيل','🛵'],['تم التسليم','✅']];
@@ -206,15 +207,18 @@ function admin(){
  let body='';
  if(ATAB=='orders'){body=S.orders.length?S.orders.map(o=>`<div class="box order"><div class="hd"><b>#${ar(o.no)} · ${o.mode=='p'?'🏪 استلام':'🛵 توصيل'} · ${o.time}</b>${stTag(o)}</div><div class="it">${o.lines.map(l=>`${l.em} ${l.name} × <b>${l.kg?qtxt({kg:1},l.q):ar(l.q)}</b>`).join('<br>')}</div><div class="un" style="color:var(--mut);font-size:12.5px;margin-top:6px">📍 ${o.addr||'—'}<br>🔁 ${o.rep} · 💳 ${o.pay}${o.note?'<br>📝 '+o.note:''}</div><div style="margin-top:6px;font-weight:700;color:var(--g)">${money(o.total)}</div>
  <div class="acts">${o.st<3?`<button style="background:var(--g);color:#fff" onclick="adv(${o.no})">${['ابدأ التجهيز','جاهز / خرج للتوصيل','تم التسليم'][o.st]}</button>`:''}${o.mode=='d'&&o.st<3?`<a class="wa" style="flex:1;border-radius:11px;padding:10px;font-size:13.5px;font-weight:700;text-align:center;text-decoration:none" target="_blank" href="https://wa.me/?text=${waText(o)}">إرسال للمندوب</a>`:''}</div></div>`).join(''):`<div class="empty"><div class="em">🧾</div><p>لا توجد طلبات بعد.<br>جرّب أن تطلب من صفحة المتجر.</p></div>`}
- else if(ATAB=='prods'){body=`<div class="box"><div class="note" style="margin:0 0 6px">غيّر السعر مباشرة، أو أوقف المنتج إذا نفد.</div>${S.products.map(p=>`<div class="prow"><div class="em">${p.em}</div><div class="t">${p.name}<div class="un" style="color:var(--mut);font-size:12px">${p.kg?'لكل كيلو':p.unit}</div></div><input type="number" step="0.5" value="${p.price}" onchange="P('${p.id}').price=+this.value;save();toast('تم تحديث السعر')"><div class="sw ${p.on?'on':''}" onclick="P('${p.id}').on=!P('${p.id}').on;save();render()"></div></div>`).join('')}</div><button class="btn o" onclick="addProd()">+ إضافة منتج</button>`}
+ else if(ATAB=='prods'){body=`<div class="box"><div class="note" style="margin:0 0 6px">اضغط الصورة لتغييرها بصورة من جوالك، وغيّر السعر مباشرة، وأوقف المنتج إذا نفد.</div>${S.products.map(p=>`<div class="prow"><label class="em" style="height:44px;cursor:pointer;position:relative" title="تغيير الصورة">${pic(p)}<input type="file" accept="image/*" hidden onchange="setImg('${p.id}',this)"></label><div class="t">${p.name}<div class="un" style="color:var(--mut);font-size:12px">${p.kg?'لكل كيلو':p.unit}</div></div><input type="number" step="0.5" value="${p.price}" onchange="P('${p.id}').price=+this.value;save();toast('تم تحديث السعر')"><div class="sw ${p.on?'on':''}" onclick="P('${p.id}').on=!P('${p.id}').on;save();render()"></div></div>`).join('')}</div><button class="btn o" onclick="addProd()">+ إضافة منتج</button>`}
  else{const cnt={};S.orders.forEach(o=>o.lines.forEach(l=>cnt[l.name]=(cnt[l.name]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
  body=`<div class="box"><h4>الأكثر طلباً</h4>${top.length?top.map((t,i)=>`<div class="ci"><div class="em" style="font-size:16px;font-weight:700;color:var(--g)">${ar(i+1)}</div><div class="t">${t[0]}</div><b>${ar(t[1])} طلب</b></div>`).join(''):'<p class="un" style="color:var(--mut)">لا توجد بيانات بعد</p>'}</div><div class="box"><h4>كل الطلبات</h4><div class="sum"><div class="r"><span>عدد الطلبات</span><span>${ar(S.orders.length)}</span></div><div class="r"><span>إجمالي المبيعات</span><span>${money(S.orders.reduce((s,o)=>s+o.total,0))}</span></div></div></div><button class="btn l" onclick="if(confirm('مسح كل بيانات التجربة؟')){localStorage.removeItem(K);S=load();render()}">مسح بيانات التجربة</button>`}
  return `<div class="page"><div class="ph"><h2>لوحة المحل</h2></div><div class="demo">نسخة تجريبية للعرض · في النسخة الفعلية تكون لوحة المحل على جهاز صاحب المحل</div>
  <div class="kpis"><div class="kpi"><b>${ar(today.length)}</b><small>طلبات اليوم</small></div><div class="kpi"><b>${ar(open)}</b><small>قيد التنفيذ</small></div><div class="kpi"><b style="font-size:16px">${money(sales)}</b><small>مبيعات اليوم</small></div></div>
  <div class="adm-tabs">${[['orders','الطلبات'],['prods','المنتجات'],['rep','التقرير']].map(t=>`<button class="${ATAB==t[0]?'on':''}" onclick="ATAB='${t[0]}';render()">${t[1]}</button>`).join('')}</div>${body}</div>`}
 function adv(no){const o=S.orders.find(x=>x.no==no);o.st=Math.min(3,o.st+1);save();render()}
-function addProd(){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><h3 style="margin:0 0 12px">منتج جديد</h3><input class="f" id="np" placeholder="اسم المنتج" style="margin-bottom:8px"><input class="f" id="nu" placeholder="الحجم، مثل: ١ لتر" style="margin-bottom:8px"><input class="f" id="npr" type="number" step="0.5" placeholder="السعر" style="margin-bottom:8px"><select class="f" id="nc" style="margin-bottom:8px">${CATS.slice(1).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select><input class="f" id="ne" placeholder="رمز تعبيري (اختياري) مثل 🧃" style="margin-bottom:12px"><button class="btn" id="ok">حفظ</button></div>`;m.onclick=e=>{if(e.target==m)m.remove()};document.body.appendChild(m);
- m.querySelector('#ok').onclick=()=>{const n=$('#np').value.trim(),pr=+$('#npr').value;if(!n||!pr){toast('اكتب الاسم والسعر');return}S.products.unshift({id:'x'+Date.now(),cat:$('#nc').value,name:n,em:$('#ne').value.trim()||'🛍️',price:pr,unit:$('#nu').value.trim()||'حبة',kg:false,old:0,on:true});save();m.remove();toast('تمت إضافة المنتج');render()}}
+function addProd(){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><h3 style="margin:0 0 12px">منتج جديد</h3><input class="f" id="np" placeholder="اسم المنتج" style="margin-bottom:8px"><input class="f" id="nu" placeholder="الحجم، مثل: ١ لتر" style="margin-bottom:8px"><input class="f" id="npr" type="number" step="0.5" placeholder="السعر" style="margin-bottom:8px"><select class="f" id="nc" style="margin-bottom:8px">${CATS.slice(1).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('')}</select><label class="f" style="display:block;margin-bottom:12px;text-align:center;color:var(--g);font-weight:700;cursor:pointer">📷 <span id="nl">أضف صورة المنتج</span><input type="file" id="ni" accept="image/*" hidden></label><button class="btn" id="ok">حفظ</button></div>`;m.onclick=e=>{if(e.target==m)m.remove()};document.body.appendChild(m);
+ let nimg='';m.querySelector('#ni').onchange=async e=>{nimg=await shrink(e.target.files[0]);$('#nl').textContent='✓ تم اختيار الصورة'};
+ m.querySelector('#ok').onclick=()=>{const n=$('#np').value.trim(),pr=+$('#npr').value;if(!n||!pr){toast('اكتب الاسم والسعر');return}S.products.unshift({id:'x'+Date.now(),cat:$('#nc').value,name:n,em:'🛍️',img:nimg,price:pr,unit:$('#nu').value.trim()||'حبة',kg:false,old:0,on:true});save();m.remove();toast('تمت إضافة المنتج');render()}}
+function shrink(f){return new Promise(r=>{if(!f)return r('');const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=320,k=Math.min(z/im.width,z/im.height,1);c.width=z;c.height=z;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,z,z);const w=im.width*k,h=im.height*k;g.drawImage(im,(z-w)/2,(z-h)/2,w,h);r(c.toDataURL('image/jpeg',.8))};im.src=URL.createObjectURL(f)})}
+async function setImg(id,inp){const d=await shrink(inp.files[0]);if(d){P(id).img=d;save();toast('تم تغيير الصورة');render()}}
 let beepLater=false;
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[0,0.18].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.16);o.start(a.currentTime+t);o.stop(a.currentTime+t+.17)})}catch(e){}}
 function go(v){V=v;window.scrollTo(0,0);if(v=='admin'){const n=S.orders.filter(o=>!o.seen);if(n.length){beep();toast(`🔔 ${ar(n.length)} طلب جديد`);n.forEach(o=>o.seen=true);save()}}render()}
