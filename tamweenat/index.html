@@ -137,7 +137,7 @@ a{color:var(--g)}.un{color:var(--mut);font-size:13px}.p .un{font-size:13px}.mt{m
 .opt label{cursor:pointer}.opt input{display:block;position:absolute;opacity:0;width:1px;height:1px}.opt label{position:relative}.qty button{width:38px;height:40px}.add{min-height:40px}
 .zn:first-of-type{margin-top:10px}.opt+.fl{margin-top:12px}.empty .btn{margin:auto}.nav button{font-size:13px}.adm-tabs button{padding:10px 2px;min-height:44px}.kpi b{font-size:17px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.nav button{flex:1}.p .im img:not([src]){visibility:hidden}
+.ins{display:flex;gap:8px;margin-bottom:12px}.ins .btn{flex:1}.insx{background:none;color:var(--mut);width:44px;font-size:18px}.nav button{flex:1}.p .im img:not([src]){visibility:hidden}
 </style>
 </head>
 <body>
@@ -258,7 +258,7 @@ function shop(){const q=norm(QR),c=S.set,list=S.products.filter(p=>q?norm(p.name
  <div class="search"><span>🔍</span><input id="q" type="search" aria-label="بحث" placeholder="عندكم خيار؟ ابحث هنا" value="${E(QR)}"></div></div><div class="wrap">${S.active?'':'<div class="note">المحل لا يستقبل طلبات الآن.</div>'}
  ${home?`<div class="offer"><div><b>${dText()}</b><small>${c.deliver&&c.pickup?'أو جهّز سلتك واستلمها من المحل':c.pickup?'جهّز سلتك ونجهزها لك':'اطلب ونوصل لبيتك'}</small></div><div class="em">🛒</div></div>`:''}
  ${home&&last?`<div class="box" style="display:flex;justify-content:space-between;align-items:center"><div><b>طلبك المعتاد</b><div class="un">${ar(last.lines.length)} منتجات</div></div><button class="btn l" style="width:auto;padding:10px 14px;font-size:14px" onclick="reorder('${last.id}')">أعد الطلب</button></div>`:''}
- <div class="cats">${[['all','الكل','🧺'],...S.cats.filter(k=>S.products.some(p=>p.cat==k[0]))].map(k=>`<button class="cat ${CAT==k[0]&&!q?'on':''}" onclick="CAT='${k[0]}';QR='';SHOW=60;render()">${E(k[2])} ${E(k[1])}</button>`).join('')}</div>
+ ${home?insBar():''}<div class="cats">${[['all','الكل','🧺'],...S.cats.filter(k=>S.products.some(p=>p.cat==k[0]))].map(k=>`<button class="cat ${CAT==k[0]&&!q?'on':''}" onclick="CAT='${k[0]}';QR='';SHOW=60;render()">${E(k[2])} ${E(k[1])}</button>`).join('')}</div>
  ${home&&offers.length?`<div class="sec-t"><h3>العروض</h3></div><div class="grid" style="margin-bottom:14px">${offers.slice(0,6).map(card).join('')}</div>`:''}
  <div class="sec-t"><h3>${q?'نتائج البحث':home?'كل البضاعة':E((S.cats.find(k=>k[0]==CAT)||[])[1]||'')}</h3><small>${ar(list.length)} صنف</small></div>
  <div class="grid">${list.slice(0,SHOW).map(card).join('')}</div>${list.length>SHOW?'<button class="btn l" style="margin-top:12px" onclick="SHOW+=60;render()">عرض المزيد</button>':''}
@@ -316,7 +316,7 @@ set(){const c=S.set,F=(k,l,x='')=>`<label class="fl">${l}<input class="f" id="s-
  <p class="un" style="text-align:center">${E(USER?.email||'')}</p><button class="btn l" onclick="logout()">خروج</button>
  <p class="un" style="text-align:center;margin-top:16px">تصميم وتطوير: محمد العتيق<br><span dir="ltr">0543131231</span></p>`}};
 function admin(){const td=S.orders.filter(o=>o.st<4&&new Date(o.at).toDateString()==new Date().toDateString());
- return `<div class="page"><div class="ph"><h2>لوحة المحل</h2></div>${S.active?'':'<div class="note">المحل موقوف. الزبائن لا يقدرون يطلبون الآن.</div>'}<div class="acts" style="margin:0 0 12px"><a class="lt" target="_blank" href="${LINK(SID)}">افتح المتجر</a><button class="lt" onclick="cp(LINK(SID))">نسخ رابط الزبائن</button></div>
+ return `<div class="page"><div class="ph"><h2>لوحة المحل</h2></div>${insBar()}${S.active?'':'<div class="note">المحل موقوف. الزبائن لا يقدرون يطلبون الآن.</div>'}<div class="acts" style="margin:0 0 12px"><a class="lt" target="_blank" href="${LINK(SID)}">افتح المتجر</a><button class="lt" onclick="cp(LINK(SID))">نسخ رابط الزبائن</button></div>
  <div class="kpis"><div class="kpi"><b>${ar(td.length)}</b><small>طلبات اليوم</small></div><div class="kpi"><b>${ar(S.orders.filter(o=>o.st<3).length)}</b><small>قيد التنفيذ</small></div><div class="kpi"><b>${money(td.reduce((s,o)=>s+o.total,0))}</b><small>مبيعات اليوم</small></div></div>
  <div class="adm-tabs">${[['orders','الطلبات'],['prods','البضاعة'],['rep','التقرير'],['set','الإعدادات']].map(t=>`<button class="${ATAB==t[0]?'on':''}" onclick="ATAB='${t[0]}';SHOW=60;render()">${t[1]}</button>`).join('')}</div>${adminTabs[ATAB]()}</div>`}
 function privacy(){modal(`<h3 class="mt">خصوصيتك</h3><p><b>ما نحفظه:</b> اسمك، وجوالك، وعنوانك، وموقعك إذا أضفته، وتفاصيل طلبك.</p><p><b>لماذا:</b> لتجهيز طلبك وتوصيله والتواصل معك بشأنه فقط.</p><p><b>من يراه:</b> ${E(S.set.name)}، ومندوب التوصيل، ومدير التطبيق.</p><p><b>أين يُحفظ:</b> في قاعدة بيانات من جوجل، موقعها الدمام.</p><p><b>حذف بياناتك:</b> اطلبه من المحل${S.set.wa?' على واتساب <span dir="ltr">'+E(S.set.wa)+'</span>':''}، ويحذف طلباتك.</p><button class="btn" data-x>تم</button>`)}
@@ -357,6 +357,13 @@ function badges(){const n=cartLines().length;$('#cb').textContent=ar(n);$('#cb')
 function render(){if(MANAGE)return manage();document.documentElement.style.setProperty('--g',S.set.color);if(READY)document.title=ADMIN?'لوحة '+S.set.name:S.set.name;$('#nav').hidden=ADMIN;$('#nav').style.display=ADMIN?'none':'';
  $('#app').innerHTML=STATE=='ok'&&READY?{shop,cart,orders,admin}[V]():gate();document.querySelectorAll('.nav button').forEach(b=>{const on=b.dataset.v==V;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});badges();
  document.querySelectorAll('img[data-i]').forEach(e=>io.observe(e))}
+/* زر تثبيت التطبيق */
+let DIP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;soft()});addEventListener('appinstalled',()=>{DIP=null;toast('ثُبّت التطبيق على جهازك');soft()});
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1,APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let noIns=false;try{noIns=!!localStorage.getItem('tam_noins_'+SID)}catch(e){}
+const insBar=()=>APP||noIns&&!ADMIN||!(DIP||IOS)?'':`<div class="ins"><button class="btn l" onclick="install()">📲 ثبّت ${ADMIN?'لوحة المحل':E(S.set.name)} على جهازك</button>${ADMIN?'':'<button class="insx" aria-label="إخفاء" onclick="hideIns()">✕</button>'}</div>`;
+function hideIns(){noIns=true;try{localStorage.setItem('tam_noins_'+SID,1)}catch(e){}render()}
+async function install(){if(DIP){const d=DIP;d.prompt();const c=await d.userChoice;if(c.outcome=='accepted')DIP=null;render();return}modal('<h3 class="mt">التثبيت على الآيفون</h3><p>1. اضغط زر المشاركة، وهو مربع فيه سهم لأعلى.</p><p>2. اختر «إضافة إلى الشاشة الرئيسية».</p><p>3. اضغط «إضافة».</p><p class="un">من متصفح سفاري.</p><button class="btn" data-x>تم</button>')}
 const refocus=(id,p)=>{render();const i=$(id);i.focus();try{i.setSelectionRange(p,p)}catch(e){}};
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.id=='q'){QR=t.value;SHOW=60;refocus('#q',t.selectionStart)}else if(t.id=='aq'){AQ=t.value;SHOW=60;refocus('#aq',t.selectionStart)}
  else if(d.co&&!/radio|select/.test(t.type)){CO[d.co]=t.value;if(d.co=='loc'){const u=mapUrl(t.value);$('#locok').innerHTML=u?`✅ تم تحديد الموقع. <a target="_blank" rel="noopener" href="${E(u)}">تأكد منه على الخريطة</a>`:''}}
