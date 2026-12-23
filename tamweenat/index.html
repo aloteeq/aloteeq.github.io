@@ -10,6 +10,8 @@
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
+<script>/* اسم وأيقونة كل محل عند التثبيت */
+{const q=new URLSearchParams(location.search),s=q.get("s"),n={baqalati:"بقالتي"}[s],l=x=>document.querySelector(x);if(n){const a=q.has("admin"),d="st/"+s+"/";l("link[rel=manifest]").href=d+(a?"admin":"shop")+".webmanifest";l("link[rel=apple-touch-icon]").href=d+"192.png";l("link[rel=icon]").href=d+"192.png";const m=document.createElement("meta");m.name="apple-mobile-web-app-title";m.content=a?"لوحة "+n:n;document.head.append(m)}}</script>
 <style>
 @font-face{font-family:T;src:url(fonts/tajawal-arabic-400-normal.woff2);font-weight:400;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
 @font-face{font-family:T;src:url(fonts/tajawal-latin-400-normal.woff2);font-weight:400;unicode-range:U+0000-00FF}
